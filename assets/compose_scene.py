@@ -14,26 +14,48 @@ NIST_DIR = ASSETS_DIR / "nist_atb1"
 
 TaskName = Literal["rod_in_hole", "nut_and_bolt", "gear_mesh"]
 
-# Receptacle (static) and insertive (dynamic freejoint) parts per NIST ATB1 task.
+# Receptacle (static), hinged (1-DOF shaft), and insertive (6-DOF freejoint) parts per task.
 _TASK_PARTS: dict[TaskName, dict[str, list[str]]] = {
     "rod_in_hole": {
         "static": ["hole_16mm"],
+        "hinged": [],
         "dynamic": ["rod_16mm"],
     },
     "nut_and_bolt": {
         "static": ["bolt_m16"],
+        "hinged": [],
         "dynamic": ["nut_m16"],
     },
     "gear_mesh": {
         "static": ["gear_base"],
-        "dynamic": ["gear_small", "gear_medium", "gear_large"],
+        "hinged": ["gear_small", "gear_large"],
+        "dynamic": ["gear_medium"],
     },
 }
 
+# Shaft axis X-offsets (in gear_base frame) for hinged gears.
+_GEAR_SHAFT_X: dict[str, float] = {
+    "gear_small": 0.0505,
+    "gear_large": -0.0305,
+}
 
-def compose_robot_spec() -> mujoco.MjSpec:
+
+def compose_robot_spec(torque_control: bool = True) -> mujoco.MjSpec:
     """Load 6-DOF Kinova Gen3 and attach Robotiq 2F-85 (mu=2.0 pads) at bracelet_link."""
     spec = mujoco.MjSpec.from_file(str(GEN3_6DOF_XML))
+    if torque_control:
+        # Convert arm position actuators to direct torque motors for 200 Hz OSC.
+        for i in range(1, 7):
+            act = spec.actuator(f"joint_{i}")
+            limit = 39.0 if i <= 3 else 9.0
+            act.gainprm[0] = 1.0
+            act.biasprm[:3] = [0.0, 0.0, 0.0]
+            act.biastype = mujoco.mjtBias.mjBIAS_NONE
+            act.gaintype = mujoco.mjtGain.mjGAIN_FIXED
+            act.dyntype = mujoco.mjtDyn.mjDYN_NONE
+            act.ctrlrange = [-limit, limit]
+            act.forcerange = [-limit, limit]
+
     gripper_spec = mujoco.MjSpec.from_file(str(ROBOTIQ_2F85_XML))
 
     # Attach 2F-85 at the bracelet_link end-effector flange (0, 0, -0.061525) rotated 180 deg about X.
@@ -52,6 +74,7 @@ def compose_robot_spec() -> mujoco.MjSpec:
     spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
     spec.option.iterations = 50
     spec.option.ls_iterations = 50
+    spec.visual.map.znear = 0.002
 
     return spec
 
@@ -63,9 +86,10 @@ def _add_mesh_part(
     body: mujoco.MjsBody,
     rgba: list[float],
     is_static: bool,
+    friction: tuple[float, float, float] = (0.6, 0.005, 0.0001),
 ) -> None:
     """Register visual + CoACD collision meshes for a NIST part and attach geoms to body."""
-    vis_file = task_dir / "visual" / f"{part_name}.obj"
+    vis_file = task_dir / "visual" / f"{part_name}.stl"
     col_files = sorted((task_dir / "collision").glob(f"{part_name}_col_*.obj"))
     assert vis_file.exists(), f"Missing visual mesh: {vis_file}"
     assert col_files, f"Missing CoACD collision meshes for {part_name} in {task_dir / 'collision'}"
@@ -98,7 +122,7 @@ def _add_mesh_part(
             conaffinity=1,
             group=3,
             condim=4,
-            friction=[0.6, 0.005, 0.0001],
+            friction=list(friction),
             density=7800.0 if not is_static else 1000.0,
         )
 
@@ -144,17 +168,37 @@ def compose_scene_spec(
 
         # Static receptacle(s) on the worldbody
         for static_name in parts["static"]:
+            fric = (0.15, 0.005, 0.0001) if task == "nut_and_bolt" else (0.6, 0.005, 0.0001)
             static_body = wb.add_body(
                 name=static_name,
                 pos=list(board_pos),
             )
             _add_mesh_part(
                 spec, task_dir, static_name, static_body,
-                rgba=[0.35, 0.35, 0.38, 1.0], is_static=True,
+                rgba=[0.35, 0.35, 0.38, 1.0], is_static=True, friction=fric,
+            )
+
+        # 1-DOF shaft-hinged parts (e.g., gear_small and gear_large)
+        for hinged_name in parts["hinged"]:
+            hinged_body = wb.add_body(
+                name=hinged_name,
+                pos=list(board_pos),
+            )
+            hinged_body.add_joint(
+                name=f"{hinged_name}_joint",
+                type=mujoco.mjtJoint.mjJNT_HINGE,
+                pos=[_GEAR_SHAFT_X[hinged_name], 0.0, 0.0],
+                axis=[0.0, 0.0, 1.0],
+                damping=0.01,
+            )
+            _add_mesh_part(
+                spec, task_dir, hinged_name, hinged_body,
+                rgba=[0.55, 0.55, 0.60, 1.0], is_static=False,
             )
 
         # Dynamic insertive object(s) with freejoint
         for idx, dyn_name in enumerate(parts["dynamic"]):
+            fric = (0.15, 0.005, 0.0001) if task == "nut_and_bolt" else (0.6, 0.005, 0.0001)
             offset_y = (idx - (len(parts["dynamic"]) - 1) / 2.0) * 0.08
             dyn_body = wb.add_body(
                 name=dyn_name,
@@ -163,16 +207,28 @@ def compose_scene_spec(
             dyn_body.add_freejoint(name=f"{dyn_name}_joint")
             _add_mesh_part(
                 spec, task_dir, dyn_name, dyn_body,
-                rgba=[0.75, 0.55, 0.25, 1.0], is_static=False,
+                rgba=[0.75, 0.55, 0.25, 1.0], is_static=False, friction=fric,
             )
 
     return spec
 
 
 if __name__ == "__main__":
-    for t in ("rod_in_hole", "nut_and_bolt", "gear_mesh"):
-        s = compose_scene_spec(t)
-        m = s.compile()
-        d = mujoco.MjData(m)
-        mujoco.mj_step(m, d, 10)
-        print(f"[{t}] compiled OK: nq={m.nq}, nv={m.nv}, nu={m.nu}, ngeom={m.ngeom}, ncam={m.ncam}")
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Compose and optionally view the Kinova SGS scene.")
+    parser.add_argument("--task", choices=["rod_in_hole", "nut_and_bolt", "gear_mesh", "none"], default="rod_in_hole")
+    parser.add_argument("--view", action="store_true", help="Launch interactive MuJoCo viewer.")
+    args = parser.parse_args()
+
+    task_arg: TaskName | None = None if args.task == "none" else args.task  # type: ignore[assignment]
+    s = compose_scene_spec(task_arg)
+    m = s.compile()
+    d = mujoco.MjData(m)
+    mujoco.mj_resetDataKeyframe(m, d, 0)
+    mujoco.mj_forward(m, d)
+    print(f"[{args.task}] compiled OK: nq={m.nq}, nv={m.nv}, nu={m.nu}, ngeom={m.ngeom}, ncam={m.ncam}")
+
+    if args.view:
+        import mujoco.viewer
+        mujoco.viewer.launch(m, d)

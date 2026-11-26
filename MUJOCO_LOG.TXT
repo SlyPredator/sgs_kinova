@@ -1,0 +1,80 @@
+WARNING Thu Nov 26 23:31:15 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:31:40 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:33:38 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:33:56 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:34:16 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:34:24 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:37:28 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:38:01 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:38:48 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+
+WARNING Thu Nov 26 23:39:40 2026: Attach conflict when attaching 'gen3_6dof' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+iterations: parent has 100 (default), child has 50, keeping parent value
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+znear: parent has 0.01 (default), child has 0.002, keeping parent value
+

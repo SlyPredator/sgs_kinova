@@ -25,8 +25,8 @@ TASKS = {
         ("hole_16mm", FACTORY_MESH_DIR / "factory_insertion" / "factory_round_hole_16mm_subdiv_3x.obj", 0.03, 32),
     ],
     "nut_and_bolt": [
-        ("nut_m16", FACTORY_MESH_DIR / "factory_nut_bolt" / "factory_nut_m16_loose_subdiv_3x.obj", 0.02, 48),
-        ("bolt_m16", FACTORY_MESH_DIR / "factory_nut_bolt" / "factory_bolt_m16_loose.obj", 0.02, 48),
+        ("nut_m16", FACTORY_MESH_DIR / "factory_nut_bolt" / "factory_nut_m16_loose_subdiv_3x.obj", 0.008, 128),
+        ("bolt_m16", FACTORY_MESH_DIR / "factory_nut_bolt" / "factory_bolt_m16_loose.obj", 0.008, 128),
     ],
     "gear_mesh": [
         ("gear_small", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_small_space_5e-4.obj", 0.03, 32),
@@ -49,13 +49,15 @@ def decompose_and_save(
     vis_dir.mkdir(parents=True, exist_ok=True)
     col_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy visual mesh
-    vis_dst = vis_dir / f"{name}.obj"
-    shutil.copy2(src_obj, vis_dst)
+    # Export visual mesh as binary STL with repaired outward normals for clean MuJoCo rendering
+    mesh = trimesh.load(str(src_obj), force="mesh", process=True)
+    trimesh.repair.fix_normals(mesh)
+    vis_dst = vis_dir / f"{name}.stl"
+    mesh.export(str(vis_dst))
 
-    # Load and run CoACD
-    mesh = trimesh.load(str(src_obj), force="mesh", process=False)
-    coacd_mesh = coacd.Mesh(mesh.vertices, mesh.faces)
+    # Load raw mesh for CoACD convex decomposition
+    mesh_raw = trimesh.load(str(src_obj), force="mesh", process=False)
+    coacd_mesh = coacd.Mesh(mesh_raw.vertices, mesh_raw.faces)
     parts = coacd.run_coacd(
         coacd_mesh,
         threshold=threshold,

@@ -14,6 +14,16 @@ dependencies = [
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["kinova_sgs_mjlab*"]
+[tool.setuptools]
+package-dir = {"kinova_sgs_mjlab" = "."}
+packages = [
+    "kinova_sgs_mjlab",
+    "kinova_sgs_mjlab.assets",
+    "kinova_sgs_mjlab.controllers",
+    "kinova_sgs_mjlab.sgs",
+    "kinova_sgs_mjlab.tasks",
+    "kinova_sgs_mjlab.tasks.sgs_assembly",
+    "kinova_sgs_mjlab.tasks.sgs_assembly.mdp",
+    "kinova_sgs_mjlab.distillation",
+    "kinova_sgs_mjlab.deploy",
+]

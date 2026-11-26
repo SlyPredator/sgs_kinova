@@ -39,37 +39,37 @@
       <body name="shoulder_link" pos="0 0 0.15643" quat="0 1 0 0">
         <inertial pos="-2.3e-05 -0.010364 -0.07336" quat="0.707051 0.0451246 -0.0453544 0.704263" mass="1.3773"
           diaginertia="0.00488868 0.00457 0.00135132"/>
-        <joint name="joint_1"/>
+        <joint name="joint_1" damping="0.8"/>
         <geom class="visual" mesh="shoulder_link"/>
         <geom class="collision" mesh="shoulder_link"/>
         <body name="bicep_link" pos="0 0.005375 -0.12838" quat="1 1 0 0">
           <inertial pos="3.5e-05 -0.208207 -0.01889" mass="1.262"
             fullinertia="0.046752 0.00085 0.047188 -9e-06 0 -9.8e-05"/>
-          <joint name="joint_2" range="-2.24 2.24"/>
+          <joint name="joint_2" range="-2.24 2.24" damping="0.8"/>
           <geom class="visual" mesh="bicep_link"/>
           <geom class="collision" mesh="bicep_link"/>
           <body name="forearm_link" pos="0 -0.41 0" quat="0 1 0 0">
             <inertial pos="1.8e-05 0.076168 -0.01397" mass="0.930"
               fullinertia="0.008292 0.000628 0.008464 -1e-06 0 0.000432"/>
-            <joint name="joint_3" range="-2.57 2.57"/>
+            <joint name="joint_3" range="-2.57 2.57" damping="0.8"/>
             <geom class="visual" mesh="forearm_link"/>
             <geom class="collision" mesh="forearm_link"/>
             <body name="spherical_wrist_1_link" pos="0 0.20843 -0.006375" quat="1 1 0 0">
               <inertial pos="-1e-06 0.008486 -0.062937" mass="0.678"
                 fullinertia="0.001645 0.001666 0.000389 0 0 -0.000234"/>
-              <joint name="joint_4"/>
+              <joint name="joint_4" damping="0.2"/>
               <geom class="visual" mesh="spherical_wrist_1_link"/>
               <geom class="collision" mesh="spherical_wrist_1_link"/>
               <body name="spherical_wrist_2_link" pos="0 -0.00017505 -0.10593" quat="1 -1 0 0">
                 <inertial pos="-1e-06 0.046429 -0.008704" mass="0.678"
                   fullinertia="0.001685 0.0004 0.001696 0 0 0.000255"/>
-                <joint name="joint_5" range="-2.09 2.09"/>
+                <joint name="joint_5" range="-2.09 2.09" damping="0.2"/>
                 <geom class="visual" mesh="spherical_wrist_2_link"/>
                 <geom class="collision" mesh="spherical_wrist_2_link"/>
                 <body name="bracelet_link" pos="0 0.10593 -0.00017505" quat="1 1 0 0">
                   <inertial pos="-9.3e-05 0.000132 -0.022905" mass="0.364"
                     fullinertia="0.000214 0.000223 0.00024 0 1e-06 -2e-06"/>
-                  <joint name="joint_6"/>
+                  <joint name="joint_6" damping="0.2"/>
                   <geom class="visual" mesh="bracelet_no_vision_link"/>
                   <geom class="collision" mesh="bracelet_no_vision_link"/>
                   <site name="flange_site" pos="0 0 -0.061525" quat="0 1 0 0"/>
@@ -81,6 +81,15 @@
       </body>
     </body>
   </worldbody>
+
+  <contact>
+    <exclude body1="base_link" body2="shoulder_link"/>
+    <exclude body1="shoulder_link" body2="bicep_link"/>
+    <exclude body1="bicep_link" body2="forearm_link"/>
+    <exclude body1="forearm_link" body2="spherical_wrist_1_link"/>
+    <exclude body1="spherical_wrist_1_link" body2="spherical_wrist_2_link"/>
+    <exclude body1="spherical_wrist_2_link" body2="bracelet_link"/>
+  </contact>
 
   <actuator>
     <position class="large_actuator" name="joint_1" joint="joint_1"/>
