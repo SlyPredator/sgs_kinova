@@ -1,0 +1,100 @@
+<mujoco model="gen3_6dof">
+  <compiler angle="radian" meshdir="assets"/>
+
+  <option integrator="implicitfast" cone="elliptic" impratio="10"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" rgba="0.75294 0.75294 0.75294 1"/>
+    </default>
+    <default class="collision">
+      <geom type="mesh" group="3"/>
+    </default>
+    <joint armature="0.1"/>
+    <default class="large_actuator">
+      <position kp="2000" kv="100" forcerange="-39 39"/>
+    </default>
+    <default class="small_actuator">
+      <position kp="500" kv="50" forcerange="-9 9"/>
+    </default>
+    <site size="0.001" rgba="0.5 0.5 0.5 0.3" group="4"/>
+  </default>
+
+  <asset>
+    <mesh name="base_link" file="base_link.stl"/>
+    <mesh name="shoulder_link" file="shoulder_link.stl"/>
+    <mesh name="bicep_link" file="bicep_link.stl"/>
+    <mesh name="forearm_link" file="forearm_link.stl"/>
+    <mesh name="spherical_wrist_1_link" file="spherical_wrist_1_link.stl"/>
+    <mesh name="spherical_wrist_2_link" file="spherical_wrist_2_link.stl"/>
+    <mesh name="bracelet_no_vision_link" file="bracelet_no_vision_link.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="-0.000648 -0.000166 0.084487" quat="0.999294 0.00139618 -0.0118387 0.035636" mass="1.697"
+        diaginertia="0.00462407 0.00449437 0.00207755"/>
+      <geom class="visual" mesh="base_link"/>
+      <geom class="collision" mesh="base_link"/>
+      <body name="shoulder_link" pos="0 0 0.15643" quat="0 1 0 0">
+        <inertial pos="-2.3e-05 -0.010364 -0.07336" quat="0.707051 0.0451246 -0.0453544 0.704263" mass="1.3773"
+          diaginertia="0.00488868 0.00457 0.00135132"/>
+        <joint name="joint_1"/>
+        <geom class="visual" mesh="shoulder_link"/>
+        <geom class="collision" mesh="shoulder_link"/>
+        <body name="bicep_link" pos="0 0.005375 -0.12838" quat="1 1 0 0">
+          <inertial pos="3.5e-05 -0.208207 -0.01889" mass="1.262"
+            fullinertia="0.046752 0.00085 0.047188 -9e-06 0 -9.8e-05"/>
+          <joint name="joint_2" range="-2.24 2.24"/>
+          <geom class="visual" mesh="bicep_link"/>
+          <geom class="collision" mesh="bicep_link"/>
+          <body name="forearm_link" pos="0 -0.41 0" quat="0 1 0 0">
+            <inertial pos="1.8e-05 0.076168 -0.01397" mass="0.930"
+              fullinertia="0.008292 0.000628 0.008464 -1e-06 0 0.000432"/>
+            <joint name="joint_3" range="-2.57 2.57"/>
+            <geom class="visual" mesh="forearm_link"/>
+            <geom class="collision" mesh="forearm_link"/>
+            <body name="spherical_wrist_1_link" pos="0 0.20843 -0.006375" quat="1 1 0 0">
+              <inertial pos="-1e-06 0.008486 -0.062937" mass="0.678"
+                fullinertia="0.001645 0.001666 0.000389 0 0 -0.000234"/>
+              <joint name="joint_4"/>
+              <geom class="visual" mesh="spherical_wrist_1_link"/>
+              <geom class="collision" mesh="spherical_wrist_1_link"/>
+              <body name="spherical_wrist_2_link" pos="0 -0.00017505 -0.10593" quat="1 -1 0 0">
+                <inertial pos="-1e-06 0.046429 -0.008704" mass="0.678"
+                  fullinertia="0.001685 0.0004 0.001696 0 0 0.000255"/>
+                <joint name="joint_5" range="-2.09 2.09"/>
+                <geom class="visual" mesh="spherical_wrist_2_link"/>
+                <geom class="collision" mesh="spherical_wrist_2_link"/>
+                <body name="bracelet_link" pos="0 0.10593 -0.00017505" quat="1 1 0 0">
+                  <inertial pos="-9.3e-05 0.000132 -0.022905" mass="0.364"
+                    fullinertia="0.000214 0.000223 0.00024 0 1e-06 -2e-06"/>
+                  <joint name="joint_6"/>
+                  <geom class="visual" mesh="bracelet_no_vision_link"/>
+                  <geom class="collision" mesh="bracelet_no_vision_link"/>
+                  <site name="flange_site" pos="0 0 -0.061525" quat="0 1 0 0"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position class="large_actuator" name="joint_1" joint="joint_1"/>
+    <position class="large_actuator" name="joint_2" joint="joint_2" ctrlrange="-2.24 2.24"/>
+    <position class="large_actuator" name="joint_3" joint="joint_3" ctrlrange="-2.57 2.57"/>
+    <position class="small_actuator" name="joint_4" joint="joint_4"/>
+    <position class="small_actuator" name="joint_5" joint="joint_5" ctrlrange="-2.09 2.09"/>
+    <position class="small_actuator" name="joint_6" joint="joint_6"/>
+  </actuator>
+
+  <keyframe>
+    <key name="home" qpos="0 0.26179939 -2.26892803 0 0.95993109 1.57079633"
+      ctrl="0 0.26179939 -2.26892803 0 0.95993109 1.57079633"/>
+    <key name="retract" qpos="0 -0.34906585 -2.54818071 0 -0.87266463 1.57079633"
+      ctrl="0 -0.34906585 -2.54818071 0 -0.87266463 1.57079633"/>
+  </keyframe>
+</mujoco>

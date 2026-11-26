@@ -1,0 +1,19 @@
+[project]
+name = "kinova_sgs_mjlab"
+version = "0.1.0"
+description = "Success Guided Sampling (SGS) on 6-DOF Kinova Gen3 + Robotiq 2F-85 in mjlab"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "mjlab",
+    "mujoco",
+    "torch",
+    "numpy",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kinova_sgs_mjlab*"]
