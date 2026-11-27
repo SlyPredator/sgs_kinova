@@ -44,7 +44,6 @@ def _get_arm_joint_ids(env: ManagerBasedRlEnv) -> torch.Tensor:
 def is_assembly_success(env: ManagerBasedRlEnv, task: TaskName) -> torch.Tensor:
     """Symmetry-aware assembly success predicate S(s_t) -> bool tensor (N,)."""
     spec = TASK_SPECS[task]
-    sym = TASK_SYMMETRIES[task]
     obj_id, rec_id = _get_body_ids(env, task)
 
     data = env.sim.data
@@ -52,15 +51,15 @@ def is_assembly_success(env: ManagerBasedRlEnv, task: TaskName) -> torch.Tensor:
     obj_quat = data.xquat[:, obj_id]
     rec_pos = data.xpos[:, rec_id]
 
-    # Compare physical object center against goal center so 180-deg flips match cleanly.
-    local_center = torch.tensor([0.0, 0.0, sym.local_z_center], device=env.device).expand_as(obj_pos)
+    # Compare physical object center against goal center so 180-deg flips and mesh offsets match cleanly.
+    local_center = torch.tensor(spec.local_center, device=env.device).expand_as(obj_pos)
     obj_center = obj_pos + quat_apply(obj_quat, local_center)
 
     goal_offset = torch.tensor(
         [
             spec.goal_pos_in_board[0],
             spec.goal_pos_in_board[1],
-            spec.goal_pos_in_board[2] + sym.local_z_center,
+            spec.goal_pos_in_board[2] + spec.local_center[2],
         ],
         device=env.device,
     )

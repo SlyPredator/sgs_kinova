@@ -22,6 +22,7 @@ class AssemblyTaskSpec:
     receptacle_body_name: str
     board_pos: tuple[float, float, float]
     goal_pos_in_board: tuple[float, float, float]
+    local_center: tuple[float, float, float]
     xy_tol: float
     z_tol: float
     tilt_tol_rad: float
@@ -37,6 +38,7 @@ TASK_SPECS: dict[TaskName, AssemblyTaskSpec] = {
         receptacle_body_name="hole_16mm",
         board_pos=(0.45, 0.0, 0.0),
         goal_pos_in_board=(0.0, 0.0, 0.0),
+        local_center=(0.0, 0.0, 0.025),
         xy_tol=0.004,
         z_tol=0.004,
         tilt_tol_rad=0.15,
@@ -50,6 +52,7 @@ TASK_SPECS: dict[TaskName, AssemblyTaskSpec] = {
         receptacle_body_name="bolt_m16",
         board_pos=(0.45, 0.0, 0.0),
         goal_pos_in_board=(0.0, 0.0, -0.006),
+        local_center=(0.0, 0.0, 0.0225),
         xy_tol=0.004,
         z_tol=0.005,
         tilt_tol_rad=0.15,
@@ -62,7 +65,8 @@ TASK_SPECS: dict[TaskName, AssemblyTaskSpec] = {
         obj_body_name="gear_medium",
         receptacle_body_name="gear_base",
         board_pos=(0.45, 0.0, 0.0),
-        goal_pos_in_board=(0.0, 0.0, 0.0),
+        goal_pos_in_board=(0.020, 0.0, 0.0),
+        local_center=(0.020, 0.0, 0.015),
         xy_tol=0.005,
         z_tol=0.004,
         tilt_tol_rad=0.15,

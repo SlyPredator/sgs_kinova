@@ -11,6 +11,7 @@ from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs.mdp import time_out
 from mjlab.managers import (
     EventTermCfg,
+    MetricsTermCfg,
     ObservationGroupCfg,
     ObservationTermCfg,
     RewardTermCfg,
@@ -25,6 +26,7 @@ from kinova_sgs_mjlab.controllers.gripper import BinaryGripperActionCfg
 from kinova_sgs_mjlab.controllers.osc import RelativeCartesianOSCActionCfg
 from kinova_sgs_mjlab.tasks.sgs_assembly.mdp import (
     events,
+    metrics,
     observations,
     rewards,
     terminations,
@@ -169,6 +171,29 @@ def sgs_assembly_env_cfg(
             "dr_osc_gains": EventTermCfg(
                 func=events.randomize_osc_gains,
                 mode="reset",
+            ),
+        },
+        metrics={
+            "sgs/frac_near_goal": MetricsTermCfg(
+                func=metrics.sgs_strategy_frac, params={"strategy_id": 0}, reduce="last"
+            ),
+            "sgs/frac_stable_grasp": MetricsTermCfg(
+                func=metrics.sgs_strategy_frac, params={"strategy_id": 1}, reduce="last"
+            ),
+            "sgs/frac_reaching": MetricsTermCfg(
+                func=metrics.sgs_strategy_frac, params={"strategy_id": 2}, reduce="last"
+            ),
+            "sgs/p_near_goal": MetricsTermCfg(
+                func=metrics.sgs_strategy_success_rate, params={"strategy_id": 0}, reduce="last"
+            ),
+            "sgs/p_stable_grasp": MetricsTermCfg(
+                func=metrics.sgs_strategy_success_rate, params={"strategy_id": 1}, reduce="last"
+            ),
+            "sgs/p_reaching": MetricsTermCfg(
+                func=metrics.sgs_strategy_success_rate, params={"strategy_id": 2}, reduce="last"
+            ),
+            "sgs/explored_frac": MetricsTermCfg(
+                func=metrics.sgs_explored_frac, reduce="last"
             ),
         },
     )

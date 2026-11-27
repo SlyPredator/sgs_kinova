@@ -27,7 +27,7 @@
     <mesh name="forearm_link" file="forearm_link.stl"/>
     <mesh name="spherical_wrist_1_link" file="spherical_wrist_1_link.stl"/>
     <mesh name="spherical_wrist_2_link" file="spherical_wrist_2_link.stl"/>
-    <mesh name="bracelet_no_vision_link" file="bracelet_no_vision_link.stl"/>
+    <mesh name="bracelet_with_vision_link" file="bracelet_with_vision_link.stl"/>
   </asset>
 
   <worldbody>
@@ -67,11 +67,11 @@
                 <geom class="visual" mesh="spherical_wrist_2_link"/>
                 <geom class="collision" mesh="spherical_wrist_2_link"/>
                 <body name="bracelet_link" pos="0 0.10593 -0.00017505" quat="1 1 0 0">
-                  <inertial pos="-9.3e-05 0.000132 -0.022905" mass="0.364"
-                    fullinertia="0.000214 0.000223 0.00024 0 1e-06 -2e-06"/>
+                  <inertial pos="0.000281 0.011402 -0.029798" quat="0.394358 0.596779 -0.577293 0.393789" mass="0.5"
+                    diaginertia="0.000657336 0.000587019 0.000320645"/>
                   <joint name="joint_6" damping="0.2"/>
-                  <geom class="visual" mesh="bracelet_no_vision_link"/>
-                  <geom class="collision" mesh="bracelet_no_vision_link"/>
+                  <geom class="visual" mesh="bracelet_with_vision_link"/>
+                  <geom class="collision" mesh="bracelet_with_vision_link"/>
                   <site name="flange_site" pos="0 0 -0.061525" quat="0 1 0 0"/>
                 </body>
               </body>
