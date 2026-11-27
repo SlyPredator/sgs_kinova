@@ -70,8 +70,11 @@ def sgs_assembly_env_cfg(
         articulation=articulation,
     )
 
-    # nut_and_bolt can generate up to ~610 contacts/env during full thread engagement.
-    contacts_per_env = 650 if task == "nut_and_bolt" else 128
+    # nut_and_bolt can generate up to ~610 contacts/env; gear_mesh peaks around ~420 contacts / 1875 constraints.
+    _ncon_map = {"rod_in_hole": 128, "gear_mesh": 520, "nut_and_bolt": 650}
+    _njmax_map = {"rod_in_hole": 576, "gear_mesh": 2200, "nut_and_bolt": 2664}
+    contacts_per_env = _ncon_map[task]
+    njmax_per_env = _njmax_map[task]
 
     actor_terms = {
         "arm_sin_cos": ObservationTermCfg(func=observations.arm_joint_sin_cos),
@@ -104,7 +107,7 @@ def sgs_assembly_env_cfg(
         ),
         sim=SimulationCfg(
             nconmax=contacts_per_env,
-            njmax=contacts_per_env * 2,
+            njmax=njmax_per_env,
             mujoco=MujocoCfg(
                 timestep=0.005,
                 integrator="implicitfast",

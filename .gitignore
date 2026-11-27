@@ -7,7 +7,7 @@ __pycache__/
 .eggs/
 build/
 dist/
-
+*.TXT
 # Virtual environments
 .venv/
 venv/

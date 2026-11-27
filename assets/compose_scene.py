@@ -136,12 +136,25 @@ def compose_scene_spec(
     wb = spec.worldbody
 
     # Lighting and third-person side camera
+    spec.visual.headlight.ambient = [0.45, 0.45, 0.45]
+    spec.visual.headlight.diffuse = [0.65, 0.65, 0.65]
+    spec.visual.headlight.specular = [0.1, 0.1, 0.1]
     wb.add_light(
         name="overhead_light",
-        pos=[0.4, 0.0, 1.5],
+        pos=[0.4, 0.0, 2.5],
         dir=[0.0, 0.0, -1.0],
-        diffuse=[0.8, 0.8, 0.8],
-        specular=[0.2, 0.2, 0.2],
+        type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
+        diffuse=[0.75, 0.75, 0.75],
+        specular=[0.1, 0.1, 0.1],
+    )
+    wb.add_light(
+        name="fill_light",
+        pos=[-0.6, 0.8, 1.8],
+        dir=[0.4, -0.4, -0.8],
+        type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
+        castshadow=False,
+        diffuse=[0.35, 0.35, 0.35],
+        specular=[0.0, 0.0, 0.0],
     )
     wb.add_camera(
         name="side_camera",
@@ -195,6 +208,9 @@ def compose_scene_spec(
                 spec, task_dir, hinged_name, hinged_body,
                 rgba=[0.55, 0.55, 0.60, 1.0], is_static=False,
             )
+            # Shaft hinges already constrain small/large gears to gear_base; exclude
+            # static shaft overlap contacts to save ~300 contacts/env in mujoco_warp.
+            spec.add_exclude(bodyname1="gear_base", bodyname2=hinged_name)
 
         # Dynamic insertive object(s) with freejoint
         for idx, dyn_name in enumerate(parts["dynamic"]):
