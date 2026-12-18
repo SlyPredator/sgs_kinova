@@ -89,4 +89,10 @@ def is_safety_failure(env: ManagerBasedRlEnv, task: TaskName) -> torch.Tensor:
     w_max = torch.tensor(spec.workspace_max, device=env.device)
     oob = ((obj_pos_local < w_min) | (obj_pos_local > w_max)).any(dim=-1)
 
-    return vel_violation | oob
+    non_finite = (
+        ~torch.isfinite(env.sim.data.qpos).all(dim=-1)
+        | ~torch.isfinite(env.sim.data.qvel).all(dim=-1)
+        | ~torch.isfinite(obj_pos_local).all(dim=-1)
+    )
+
+    return vel_violation | oob | non_finite

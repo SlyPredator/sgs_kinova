@@ -18,6 +18,7 @@ _TASK_GEOM: dict[TaskName, dict] = {
         "obj_name": "rod_16mm",
         "z_goal": 0.000,
         "z_rim": 0.009,
+        "z_table": 0.000,
         "obj_grasp_z": 0.032,  # Grasp near upper half of 50mm rod
         "closed_driver": 0.72,
     },
@@ -25,6 +26,7 @@ _TASK_GEOM: dict[TaskName, dict] = {
         "obj_name": "nut_m16",
         "z_goal": -0.006,
         "z_rim": 0.025,
+        "z_table": -0.016,
         "obj_grasp_z": 0.0225,
         "closed_driver": 0.65,
     },
@@ -32,8 +34,9 @@ _TASK_GEOM: dict[TaskName, dict] = {
         "obj_name": "gear_medium",
         "z_goal": 0.000,
         "z_rim": 0.022,
-        "obj_grasp_z": 0.015,
-        "closed_driver": 0.48,
+        "z_table": -0.005,
+        "obj_grasp_z": 0.021,  # Grasp 22mm top hub clear of gear_base & adjacent gears
+        "closed_driver": 0.52,
     },
 }
 
@@ -161,10 +164,11 @@ def _worker_generate(args: tuple[TaskName, int, int, int]) -> tuple[np.ndarray, 
     max_attempts = count * 50
     while collected < count and attempts < max_attempts:
         attempts += 1
-        strategy = collected % 3  # Balanced 1/3 Near-Goal, 1/3 Stable-Grasp, 1/3 Reaching
+        family = collected % 4  # 0: Near-Goal, 1: Stable-Grasp, 2: Resting-PreGrasp, 3: Reaching
+        strategy = 1 if family == 2 else (2 if family == 3 else family)
         mujoco.mj_resetDataKeyframe(m, d, 0)
 
-        if strategy == 0:
+        if family == 0:
             # Near-Goal: object along assembly axis
             frac = float(rng.uniform(0.0, 1.1))
             z = cfg["z_goal"] + frac * (cfg["z_rim"] - cfg["z_goal"])
@@ -185,12 +189,12 @@ def _worker_generate(args: tuple[TaskName, int, int, int]) -> tuple[np.ndarray, 
                 base[2] + cfg["obj_grasp_z"] + rng.uniform(-0.004, 0.004),
             ])
             drv = float(rng.uniform(cfg["closed_driver"] - 0.15, cfg["closed_driver"] + 0.05))
-        elif strategy == 1:
-            # Stable-Grasp: object above receptacle
+        elif family == 1:
+            # Stable-Grasp (ObjectAnywhereEEGrasped): object above receptacle with snug aperture
             base = np.array([
                 board_pos[0] + rng.uniform(-0.04, 0.04),
                 board_pos[1] + rng.uniform(-0.04, 0.04),
-                cfg["z_rim"] + rng.uniform(0.02, 0.10),
+                cfg["z_rim"] + rng.uniform(0.01, 0.06),
             ])
             obj_pos, obj_quat = sample_symmetric_pose(task, base, rng)
             grasp_center = obj_pos.copy()
@@ -202,12 +206,41 @@ def _worker_generate(args: tuple[TaskName, int, int, int]) -> tuple[np.ndarray, 
                 grasp_center[1] + rng.uniform(-0.003, 0.003),
                 base[2] + cfg["obj_grasp_z"] + rng.uniform(-0.004, 0.004),
             ])
-            drv = float(rng.uniform(cfg["closed_driver"] - 0.15, cfg["closed_driver"] + 0.05))
-        else:
-            # Reaching: object anywhere on board (drops on step 0), EE above board
+            drv = float(rng.uniform(cfg["closed_driver"] - 0.04, cfg["closed_driver"] + 0.02))
+        elif family == 2:
+            # ObjectRestingEEGrasped: object resting on table, gripper open/poised over grasp target
+            if task == "gear_mesh":
+                y_sign = -1.0 if bool(rng.integers(0, 2)) else 1.0
+                y_off = y_sign * float(rng.uniform(0.055, 0.14))
+            else:
+                y_off = float(rng.uniform(-0.10, 0.10))
             base = np.array([
                 board_pos[0] + rng.uniform(-0.08, 0.08),
-                board_pos[1] + rng.uniform(-0.10, 0.10),
+                board_pos[1] + y_off,
+                cfg["z_table"],
+            ])
+            obj_pos, obj_quat = sample_symmetric_pose(task, base, rng)
+            grasp_center = obj_pos.copy()
+            if task == "gear_mesh":
+                yaw_g = 2.0 * np.arctan2(obj_quat[3], obj_quat[0])
+                grasp_center = obj_pos + np.array([0.020 * np.cos(yaw_g), 0.020 * np.sin(yaw_g), 0.0])
+            ee_target = np.array([
+                grasp_center[0] + rng.uniform(-0.004, 0.004),
+                grasp_center[1] + rng.uniform(-0.004, 0.004),
+                base[2] + cfg["obj_grasp_z"] + rng.uniform(0.002, 0.015),
+            ])
+            drv = float(rng.uniform(0.0, 0.35))
+        else:
+            # Reaching (ObjectAnywhereEEAnywhere): object anywhere on board, EE above board
+            if task == "gear_mesh":
+                # Spawn gear_medium clear of gear_base (y in [-0.03, 0.03]) so it lands on the table.
+                y_sign = -1.0 if bool(rng.integers(0, 2)) else 1.0
+                y_off = y_sign * float(rng.uniform(0.055, 0.14))
+            else:
+                y_off = float(rng.uniform(-0.10, 0.10))
+            base = np.array([
+                board_pos[0] + rng.uniform(-0.08, 0.08),
+                board_pos[1] + y_off,
                 float(rng.uniform(0.03, 0.08)),
             ])
             obj_pos, obj_quat = sample_symmetric_pose(task, base, rng)

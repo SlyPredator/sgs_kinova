@@ -29,15 +29,32 @@ def _get_ee_site_id(env: ManagerBasedRlEnv) -> int:
     return sid
 
 
-def _get_gripper_base_body_id(env: ManagerBasedRlEnv) -> int:
-    cached = getattr(env, "_sgs_grip_body_id", None)
+def _get_gripper_body_ids(env: ManagerBasedRlEnv) -> tuple[int, int, int]:
+    cached = getattr(env, "_sgs_grip_body_ids", None)
     if cached is not None:
         return cached
     robot = env.scene["robot"]
-    bids, _ = robot.find_bodies("^(gripper/)?base$")
-    bid = int(robot.indexing.body_ids[bids[0]].item())
-    env._sgs_grip_body_id = bid  # type: ignore[attr-defined]
-    return bid
+    base_ids, _ = robot.find_bodies("^(gripper/)?base$")
+    lpad_ids, _ = robot.find_bodies("^(gripper/)?left_pad$")
+    rpad_ids, _ = robot.find_bodies("^(gripper/)?right_pad$")
+    ids = (
+        int(robot.indexing.body_ids[base_ids[0]].item()),
+        int(robot.indexing.body_ids[lpad_ids[0]].item()),
+        int(robot.indexing.body_ids[rpad_ids[0]].item()),
+    )
+    env._sgs_grip_body_ids = ids  # type: ignore[attr-defined]
+    return ids
+
+
+def _get_gripper_joint_id(env: ManagerBasedRlEnv) -> int:
+    cached = getattr(env, "_sgs_grip_joint_id", None)
+    if cached is not None:
+        return cached
+    robot = env.scene["robot"]
+    jids, _ = robot.find_joints("^(gripper/)?left_driver_joint$")
+    jid = int(jids[0])
+    env._sgs_grip_joint_id = jid  # type: ignore[attr-defined]
+    return jid
 
 
 def arm_joint_sin_cos(env: ManagerBasedRlEnv) -> torch.Tensor:
@@ -46,6 +63,13 @@ def arm_joint_sin_cos(env: ManagerBasedRlEnv) -> torch.Tensor:
     arm_jids = _get_arm_joint_ids(env)
     q = robot.data.joint_pos[:, arm_jids]
     return torch.cat([torch.sin(q), torch.cos(q)], dim=-1)
+
+
+def gripper_aperture(env: ManagerBasedRlEnv) -> torch.Tensor:
+    """Normalized 2F-85 driver joint angle in [0=open, 1=closed] -> (N, 1)."""
+    robot = env.scene["robot"]
+    jid = _get_gripper_joint_id(env)
+    return (robot.data.joint_pos[:, jid : jid + 1] / 0.85).clamp(0.0, 1.0)
 
 
 def ee_pose_in_env(env: ManagerBasedRlEnv) -> torch.Tensor:
@@ -78,7 +102,7 @@ def gripper_frame_point_cloud(
         setattr(env, cache_attr, pcd)
 
     sid = _get_ee_site_id(env)
-    grip_bid = _get_gripper_base_body_id(env)
+    grip_bid, lpad_bid, rpad_bid = _get_gripper_body_ids(env)
     obj_bid, rec_bid = _get_body_ids(env, task)
 
     data = env.sim.data
@@ -87,7 +111,13 @@ def gripper_frame_point_cloud(
     ee_quat_inv = quat_inv(ee_quat)
 
     parts_world = []
-    for key, bid in (("gripper", grip_bid), ("object", obj_bid), ("receptacle", rec_bid)):
+    for key, bid in (
+        ("gripper_base", grip_bid),
+        ("left_pad", lpad_bid),
+        ("right_pad", rpad_bid),
+        ("object", obj_bid),
+        ("receptacle", rec_bid),
+    ):
         local_pts = pcd[key]  # (P, 3)
         b_pos = data.xpos[:, bid].unsqueeze(1)  # (N, 1, 3)
         b_quat = data.xquat[:, bid].unsqueeze(1).expand(-1, local_pts.shape[0], -1)

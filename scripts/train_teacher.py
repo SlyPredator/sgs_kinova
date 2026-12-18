@@ -27,6 +27,7 @@ def main() -> None:
     parser.add_argument("--num-steps-per-env", type=int, default=24)
     parser.add_argument("--device", type=str, default="cuda:0")
     parser.add_argument("--log-dir", type=str, default="logs/teacher")
+    parser.add_argument("--resume", type=str, default=None, help="Path to model_*.pt to resume from.")
     args = parser.parse_args()
 
     env_cfg = sgs_assembly_env_cfg(task=args.task, num_envs=args.num_envs)
@@ -47,6 +48,8 @@ def main() -> None:
         log_dir=str(log_dir),
         device=args.device,
     )
+    if args.resume is not None:
+        runner.load(args.resume)
     runner.learn(num_learning_iterations=args.max_iterations, init_at_random_ep_len=True)
     env.close()
 

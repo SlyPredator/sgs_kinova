@@ -30,9 +30,9 @@ TASKS = {
     ],
     "gear_mesh": [
         ("gear_small", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_small_space_5e-4.obj", 0.03, 32),
-        ("gear_medium", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_medium_space_5e-4.obj", 0.03, 32),
+        ("gear_medium", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_medium_space_5e-4.obj", 0.015, 64),
         ("gear_large", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_large_space_5e-4.obj", 0.03, 40),
-        ("gear_base", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_base_loose_space_5e-4_subdiv_4x.obj", 0.03, 32),
+        ("gear_base", FACTORY_MESH_DIR / "factory_gears" / "factory_gear_base_loose_space_5e-4_subdiv_4x.obj", 0.015, 48),
     ],
 }
 
@@ -57,6 +57,17 @@ def decompose_and_save(
 
     # Load raw mesh for CoACD convex decomposition
     mesh_raw = trimesh.load(str(src_obj), force="mesh", process=False)
+    if name == "gear_medium":
+        # Compensate CoACD chord sagitta on the 5.0mm inner bore so it doesn't pinch the 4.99mm shaft.
+        verts = mesh_raw.vertices.copy()
+        dx = verts[:, 0] - 0.020
+        dy = verts[:, 1]
+        r = np.sqrt(dx * dx + dy * dy)
+        bore_mask = (r > 1e-6) & (r < 0.006)
+        scale = (r[bore_mask] + 0.0018) / r[bore_mask]
+        verts[bore_mask, 0] = 0.020 + dx[bore_mask] * scale
+        verts[bore_mask, 1] = dy[bore_mask] * scale
+        mesh_raw.vertices = verts
     coacd_mesh = coacd.Mesh(mesh_raw.vertices, mesh_raw.faces)
     parts = coacd.run_coacd(
         coacd_mesh,

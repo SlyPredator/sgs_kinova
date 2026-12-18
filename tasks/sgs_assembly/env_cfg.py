@@ -80,6 +80,7 @@ def sgs_assembly_env_cfg(
 
     actor_terms = {
         "arm_sin_cos": ObservationTermCfg(func=observations.arm_joint_sin_cos),
+        "gripper_pos": ObservationTermCfg(func=observations.gripper_aperture),
         "ee_pose": ObservationTermCfg(func=observations.ee_pose_in_env),
         "prev_action": ObservationTermCfg(func=observations.previous_action),
         "point_cloud": ObservationTermCfg(

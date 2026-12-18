@@ -19,7 +19,7 @@ class DualRGBStudent(nn.Module):
 
     def __init__(
         self,
-        proprio_dim: int = 26,
+        proprio_dim: int = 27,
         action_dim: int = 7,
         pretrained: bool = False,
     ) -> None:

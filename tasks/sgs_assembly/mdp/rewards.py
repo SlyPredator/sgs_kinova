@@ -46,4 +46,5 @@ def reward_arm_vel_l2(env: ManagerBasedRlEnv) -> torch.Tensor:
     robot = env.scene["robot"]
     arm_jids = _get_arm_joint_ids(env)
     qd = robot.data.joint_vel[:, arm_jids]
-    return torch.clamp((qd * qd).sum(dim=-1), max=1e4)
+    sq_norm = torch.nan_to_num((qd * qd).sum(dim=-1), nan=1e4, posinf=1e4)
+    return torch.clamp(sq_norm, max=1e4)

@@ -86,7 +86,9 @@ class OnlineDAggerTrainer:
         runner.load(str(teacher_ckpt))
         self.teacher = runner.get_inference_policy(device=device)
 
-        self.student = DualRGBStudent(proprio_dim=26, action_dim=7).to(self.device)
+        obs0 = self.vec_env.get_observations()["actor"]
+        self.proprio_dim = 26 if obs0.shape[-1] == 1178 else 27
+        self.student = DualRGBStudent(proprio_dim=self.proprio_dim, action_dim=7).to(self.device)
         self.optimizer = torch.optim.AdamW(self.student.parameters(), lr=lr, weight_decay=1e-4)
         self.visual_dr = VisualDomainRandomizer().to(self.device)
 
@@ -110,7 +112,7 @@ class OnlineDAggerTrainer:
                 teacher_act = self.teacher(obs).clamp(-1.0, 1.0)
 
             actor_obs = obs["actor"]
-            proprio = actor_obs[:, :26]  # arm_sin_cos (12) + ee_pose (7) + prev_action (7)
+            proprio = actor_obs[:, : self.proprio_dim]
 
             wrist_rgb = _extract_rgb(wrist_cam.data.rgb)
             side_rgb = _extract_rgb(side_cam.data.rgb)

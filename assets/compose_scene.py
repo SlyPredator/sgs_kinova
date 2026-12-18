@@ -178,10 +178,15 @@ def compose_scene_spec(
     if task is not None:
         task_dir = NIST_DIR / task
         parts = _TASK_PARTS[task]
-
+        fric = (
+            (0.15, 0.005, 0.0001)
+            if task == "nut_and_bolt"
+            else (0.25, 0.005, 0.0001)
+            if task == "gear_mesh"
+            else (0.6, 0.005, 0.0001)
+        )
         # Static receptacle(s) on the worldbody
         for static_name in parts["static"]:
-            fric = (0.15, 0.005, 0.0001) if task == "nut_and_bolt" else (0.6, 0.005, 0.0001)
             static_body = wb.add_body(
                 name=static_name,
                 pos=list(board_pos),
@@ -206,7 +211,7 @@ def compose_scene_spec(
             )
             _add_mesh_part(
                 spec, task_dir, hinged_name, hinged_body,
-                rgba=[0.55, 0.55, 0.60, 1.0], is_static=False,
+                rgba=[0.55, 0.55, 0.60, 1.0], is_static=False, friction=fric,
             )
             # Shaft hinges already constrain small/large gears to gear_base; exclude
             # static shaft overlap contacts to save ~300 contacts/env in mujoco_warp.
@@ -214,7 +219,6 @@ def compose_scene_spec(
 
         # Dynamic insertive object(s) with freejoint
         for idx, dyn_name in enumerate(parts["dynamic"]):
-            fric = (0.15, 0.005, 0.0001) if task == "nut_and_bolt" else (0.6, 0.005, 0.0001)
             offset_y = (idx - (len(parts["dynamic"]) - 1) / 2.0) * 0.08
             dyn_body = wb.add_body(
                 name=dyn_name,
